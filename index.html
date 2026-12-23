@@ -132,5 +132,61 @@ $("ir").textContent=e>0?"الاحتياج: "+(n("i0")*n("ik")*n("ia")/(e/100)).t
 document.getElementById("pr").innerHTML="<tr><th>الصنف</th><th>سعر الجملة</th></tr>"+P.map(function(p){return"<tr><td>"+p[0]+"</td><td><b>"+p[1]+"</b></td></tr>"}).join("");
 q.addEventListener("input",render);render();
 </script>
+  <style>
+#fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--g);color:#fff;border:2px solid #fff;border-radius:30px;padding:13px 20px;font:700 16px inherit;font-family:inherit;z-index:20}
+#chat{position:fixed;inset:auto 0 0 0;max-height:85%;overflow:auto;background:var(--card);color:var(--ink);border-top:4px solid var(--g);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:30}
+#chat[hidden]{display:none}
+#chat textarea{width:100%;min-height:90px;font:inherit;padding:10px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--g)}
+#chat button,#chat label{display:block;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--g);background:transparent;color:var(--ink);font:inherit;text-align:center}
+#chat #send{background:var(--g);color:#fff}
+#prev{max-width:100%;max-height:200px;margin-top:10px;border-radius:10px}
+.leaf{display:block;margin:8px auto;width:170px}
+body{padding-bottom:80px}
+</style>
+<button id="fab" type="button">💬 اسأل خبيرًا</button>
+<div id="chat" hidden>
+<b>اسأل الخبير الزراعي</b>
+<textarea id="msg" placeholder="اكتب المحصول والمشكلة ومتى بدأت"></textarea>
+<label>📷 إرفاق صورة<input id="pic" type="file" accept="image/*" hidden></label>
+<img id="prev" alt="الصورة المرفقة" hidden>
+<button id="send" type="button">إرسال عبر واتساب</button>
+<button id="grp" type="button">👥 مجتمع المزارعين</button>
+<p id="note" role="status"></p>
+<button id="close" type="button">إغلاق</button>
+</div>
+<script>
+(function(){
+/* ضع هنا رقم الخبير مع رمز الدولة بدون + ، ورابط مجموعة المزارعين */
+var EXPERT="";
+var GROUP="";
+var g=function(i){return document.getElementById(i)},file=null;
+g("fab").onclick=function(){g("chat").hidden=false};
+g("close").onclick=function(){g("chat").hidden=true};
+g("pic").onchange=function(){file=this.files[0]||null;g("prev").hidden=!file;if(file)g("prev").src=URL.createObjectURL(file)};
+g("send").onclick=function(){
+var t=g("msg").value.trim();
+if(!t&&!file){g("note").textContent="اكتب سؤالك أو أرفق صورة أولًا.";return}
+if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+g("note").textContent="اختر واتساب ثم اختر الخبير.";
+navigator.share({files:[file],text:t}).catch(function(){});return}
+if(file)g("note").textContent="أرفق الصورة داخل واتساب بعد فتحه.";
+location.href="https://wa.me/"+EXPERT+"?text="+encodeURIComponent(t)};
+g("grp").onclick=function(){if(GROUP)location.href=GROUP;else g("note").textContent="رابط مجموعة المزارعين لم يُضف بعد."};
+
+var Y="#e6d24a",G="#4f8a35";
+function leaf(k){
+var base=k=="N"?Y:k=="P"?"#6b4a78":G, x="";
+if(k=="K")x='<path d="M10 50Q80-15 150 50Q80 115 10 50Z" fill="none" stroke="#8a5a22" stroke-width="12"/>';
+if(k=="Fe"||k=="Mg")base=Y;
+if(k=="Ca")x='<circle cx="140" cy="50" r="16" fill="#6b4423"/>';
+var v=(k=="Fe"||k=="Mg")?G:"#ffffff88",w=(k=="Fe"||k=="Mg")?5:2;
+return '<svg class="leaf" viewBox="0 0 160 100" role="img" aria-label="رسم توضيحي"><path d="M10 50Q80-15 150 50Q80 115 10 50Z" fill="'+base+'"/>'+x+'<path d="M10 50H148M45 50L70 25M45 50L70 75M80 50L105 27M80 50L105 73" stroke="'+v+'" stroke-width="'+w+'" fill="none"/></svg><small>رسم توضيحي، وليس صورة حقيقية</small>'}
+var list=g("list");
+function add(){list.querySelectorAll("details").forEach(function(d){
+var s=d.querySelector("summary").textContent,m=s.match(/\((N|P|K|Fe|Ca|Mg)\)/),b=d.querySelector(".body");
+if(m&&s.indexOf("نقص")>-1&&b&&!b.querySelector(".leaf"))b.insertAdjacentHTML("afterbegin",leaf(m[1]))})}
+new MutationObserver(add).observe(list,{childList:true});add();
+})();
+</script>
 </body>
 </html>
